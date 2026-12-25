@@ -1,0 +1,18 @@
+{
+  "name": "ecom-speed-pro-autonomous-sender",
+  "version": "1.0.0",
+  "description": "ECOM SPEED PRO – Autonomous WhatsApp Sender (0 DH Local Queue Engine & RGB Minimalist Dashboard)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install:qr": "npm install @whiskeysockets/baileys pino qrcode"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.3.1",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

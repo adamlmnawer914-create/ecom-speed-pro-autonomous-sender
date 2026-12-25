@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECOM SPEED PRO – AUTONOMOUS SENDER</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- Header -->
+      <header class="topbar reveal" style="--delay: 0ms">
+        <div class="brand">
+          <div class="rgb-logo" aria-hidden="true">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-g"></span>
+            <span class="dot dot-b"></span>
+          </div>
+          <div>
+            <h1 class="brand-title">ECOM SPEED PRO <span class="brand-sep">–</span> AUTONOMOUS SENDER</h1>
+            <p class="brand-sub">موظفك الإلكتروني في الخلفية · لوحة تحكم محلية بـ <strong>0 درهم</strong></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="zero-badge">
+            <span class="zero-dot"></span>
+            <span>التكلفة: 0 درهم</span>
+          </div>
+          <div id="systemPill" class="system-pill state-ready">
+            <span class="status-pulse"></span>
+            <span id="systemStatusText">جاهز</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live RGB Pipeline Diagram (Explainer Motion Graphics Header) -->
+      <section class="pipeline-card reveal" style="--delay: 60ms" aria-label="آلية عمل النظام">
+        <div class="pipeline-nodes" id="pipelineNodes">
+          <div class="p-node node-blue" id="nodeDashboard">
+            <div class="p-index">01</div>
+            <div class="p-body">
+              <div class="p-title">لوحة التحكم</div>
+              <div class="p-desc">الأرقام + الرسالة الموحدة</div>
+            </div>
+          </div>
+
+          <div class="p-connector" aria-hidden="true">
+            <svg viewBox="0 0 120 24" class="conn-svg">
+              <path d="M116 12 H4" class="conn-track" />
+              <path d="M116 12 H4" class="conn-flow flow-bg" />
+              <circle r="4.5" cy="12" cx="116" class="packet packet-b" />
+            </svg>
+          </div>
+
+          <div class="p-node node-green" id="nodeEngine">
+            <div class="p-index">02</div>
+            <div class="p-body">
+              <div class="p-title">محرك الإرسال المحلي</div>
+              <div class="p-desc">قائمة انتظار + حفظ تلقائي</div>
+            </div>
+          </div>
+
+          <div class="p-connector" aria-hidden="true">
+            <svg viewBox="0 0 120 24" class="conn-svg">
+              <path d="M116 12 H4" class="conn-track" />
+              <path d="M116 12 H4" class="conn-flow flow-gr" />
+              <circle r="4.5" cy="12" cx="116" class="packet packet-g" />
+            </svg>
+          </div>
+
+          <div class="p-node node-red" id="nodeGateway">
+            <div class="p-index">03</div>
+            <div class="p-body">
+              <div class="p-title">بوابة الإرسال الآمن</div>
+              <div class="p-desc" id="gatewayModeLabel">وضع المحاكاة (Mock)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI Cards -->
+      <section class="stats-row reveal" style="--delay: 110ms">
+        <div class="stat-card accent-blue">
+          <div class="stat-label">عدد المستلمين</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-meta" id="statPending">بانتظار الإرسال: 0</div>
+        </div>
+
+        <div class="stat-card accent-green">
+          <div class="stat-label">تم الإرسال</div>
+          <div class="stat-value" id="statSent">0</div>
+          <div class="stat-meta" id="statDaily">اليوم: 0 / 50</div>
+        </div>
+
+        <div class="stat-card accent-red">
+          <div class="stat-label">فشل الإرسال</div>
+          <div class="stat-value" id="statFailed">0</div>
+          <div class="stat-meta" id="statErrLimit">توقف تلقائي عند 3 أخطاء</div>
+        </div>
+
+        <div class="stat-card accent-ink">
+          <div class="stat-label">تقدم الحملة</div>
+          <div class="stat-value"><span id="statPct">0</span><small>%</small></div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Alert / Reason Banner -->
+      <div id="reasonBanner" class="reason-banner hidden" role="status">
+        <span id="reasonText"></span>
+        <button id="dismissBanner" class="icon-btn" type="button" aria-label="إغلاق">×</button>
+      </div>
+
+      <!-- Control Bar -->
+      <section class="control-bar reveal" style="--delay: 150ms">
+        <div class="control-left">
+          <button id="btnStart" class="btn btn-green" type="button">
+            <span class="btn-icon">▶</span>
+            <span id="btnStartLabel">بدء الحملة</span>
+          </button>
+          <button id="btnPause" class="btn btn-red" type="button" disabled>
+            <span class="btn-icon">❚❚</span>
+            <span>إيقاف مؤقت</span>
+          </button>
+          <button id="btnRetryFailed" class="btn btn-blue" type="button">
+            <span class="btn-icon">↻</span>
+            <span>إعادة الفاشلة</span>
+          </button>
+          <button id="btnReset" class="btn btn-outline" type="button">
+            <span>إعادة تعيين</span>
+          </button>
+        </div>
+
+        <div class="control-right">
+          <div class="countdown-box hidden" id="countdownBox">
+            <span class="cd-dot"></span>
+            <span>الإرسال التالي خلال</span>
+            <strong id="countdownSec">0.0</strong>
+            <span>ث</span>
+          </div>
+          <a href="/api/export" class="btn btn-outline" download>
+            <span>تصدير CSV</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Grid -->
+      <main class="main-grid">
+        <!-- Right Column: Campaign Setup & Safety -->
+        <div class="col-side">
+          <section class="panel reveal" style="--delay: 180ms">
+            <div class="panel-head">
+              <h2><span class="chip chip-b">1</span> إعداد الحملة</h2>
+              <span class="panel-tag">حفظ محلي</span>
+            </div>
+
+            <div class="field">
+              <label for="campaignName">اسم الحملة</label>
+              <input id="campaignName" type="text" placeholder="الحملة الحالية" />
+            </div>
+
+            <div class="field">
+              <label>وضع التشغيل (0 درهم)</label>
+              <div class="mode-grid">
+                <button type="button" class="mode-btn" data-mode="mock">
+                  <span class="mode-dot bg-b"></span>
+                  <strong>محاكاة (Mock)</strong>
+                  <small>اختبار فوري آمن</small>
+                </button>
+                <button type="button" class="mode-btn" data-mode="wame">
+                  <span class="mode-dot bg-g"></span>
+                  <strong>روابط wa.me</strong>
+                  <small>0 درهم · بلا حظر</small>
+                </button>
+                <button type="button" class="mode-btn" data-mode="qr">
+                  <span class="mode-dot bg-r"></span>
+                  <strong>QR تلقائي</strong>
+                  <small>خلفية عبر Baileys</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional QR Box -->
+            <div id="qrPanel" class="qr-panel hidden">
+              <div class="qr-head">
+                <strong>اتصال WhatsApp Web (QR)</strong>
+                <span id="qrBadge" class="badge badge-pending">غير متصل</span>
+              </div>
+              <p id="qrMessage" class="qr-msg">
+                استخدم رقماً ثانوياً مخصصاً للحملات لتقليل خطر الحظر.
+              </p>
+              <div id="qrImageWrap" class="qr-img-wrap hidden">
+                <img id="qrImage" alt="رمز QR للربط" />
+              </div>
+              <div class="qr-actions">
+                <button id="btnQrConnect" type="button" class="btn btn-green btn-sm">اتصال / توليد QR</button>
+                <button id="btnQrDisconnect" type="button" class="btn btn-outline btn-sm">قطع الاتصال</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="messageTemplate">الرسالة الموحدة</label>
+                <span class="hint">يدعم <code>{name}</code> و <code>{أهلاً|مرحباً}</code></span>
+              </div>
+              <textarea id="messageTemplate" rows="4" placeholder="اكتب رسالتك هنا مرة واحدة..."></textarea>
+              <div class="preview-box">
+                <span class="preview-label">معاينة:</span>
+                <span id="messagePreview"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="recipientsInput">قائمة المستلمين</label>
+                <label class="file-link" for="csvFile">رفع CSV / TXT</label>
+                <input id="csvFile" type="file" accept=".csv,.txt" hidden />
+              </div>
+              <textarea
+                id="recipientsInput"
+                rows="5"
+                dir="ltr"
+                placeholder="212600000001, ياسين&#10;0611223344, سلمى&#10;+212699887766, أمين"
+              ></textarea>
+              <small class="field-help">سطر لكل رقم — ويمكن إضافة الاسم بعد فاصلة.</small>
+            </div>
+
+            <button id="btnSaveCampaign" type="button" class="btn btn-blue btn-full">
+              حفظ وتحديث قائمة الانتظار
+            </button>
+          </section>
+
+          <section class="panel reveal" style="--delay: 220ms">
+            <div class="panel-head">
+              <h2><span class="chip chip-r">2</span> قواعد الحماية والسرعة</h2>
+              <span class="panel-tag">Anti-Ban</span>
+            </div>
+
+            <div class="settings-grid">
+              <div class="field">
+                <label for="minDelaySec">أقل فاصل (ث)</label>
+                <input id="minDelaySec" type="number" min="0.5" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="maxDelaySec">أقصى فاصل (ث)</label>
+                <input id="maxDelaySec" type="number" min="0.5" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="dailyLimit">الحد اليومي</label>
+                <input id="dailyLimit" type="number" min="1" step="1" />
+              </div>
+              <div class="field">
+                <label for="maxConsecutiveErrors">توقف بعد أخطاء</label>
+                <input id="maxConsecutiveErrors" type="number" min="1" step="1" />
+              </div>
+              <div class="field">
+                <label for="defaultCountryCode">رمز الدولة</label>
+                <input id="defaultCountryCode" type="text" dir="ltr" placeholder="212" />
+              </div>
+              <div class="field">
+                <label for="mockFailRatePct">نسبة خطأ المحاكاة %</label>
+                <input id="mockFailRatePct" type="number" min="0" max="50" step="1" />
+              </div>
+            </div>
+
+            <button id="btnSaveSettings" type="button" class="btn btn-outline btn-full">
+              حفظ الإعدادات
+            </button>
+          </section>
+        </div>
+
+        <!-- Left Column: Live Queue & Logs -->
+        <div class="col-main">
+          <section class="panel panel-queue reveal" style="--delay: 200ms">
+            <div class="panel-head">
+              <h2><span class="chip chip-g">3</span> سجل الإرسال وقائمة الانتظار</h2>
+              <div class="filter-pills" id="filterPills">
+                <button type="button" class="pill active" data-filter="all">الكل</button>
+                <button type="button" class="pill" data-filter="pending">بانتظار</button>
+                <button type="button" class="pill" data-filter="sent">تم</button>
+                <button type="button" class="pill" data-filter="failed">فشل</button>
+              </div>
+            </div>
+
+            <div id="queueList" class="queue-list" aria-live="polite"></div>
+          </section>
+
+          <section class="panel reveal" style="--delay: 240ms">
+            <div class="panel-head">
+              <h2>سجل عمليات المحرك</h2>
+              <span class="panel-tag" id="logCount">0 حدث</span>
+            </div>
+            <div id="logsList" class="logs-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
